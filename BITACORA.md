@@ -4,6 +4,12 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 53 — 2026-11-29 · Dependencias web de seguridad
+
+- Rama: `fix/security-dependencies`. Autorización: «entonces ejecuta el plan».
+- Drizzle incluye el parche del aviso GHSA-gpj5-g38j-94v9. Se actualizó minimatch en la rama transitiva de readdir-glob.
+- Verificación: compilación de Nuxt y auditoría npm sin alertas.
+
 ## Sesión 52 — 2026-11-29 · Verificación de acceso con Google
 
 - Rama: `fix/google-oauth-identity`. Autorización: «entonces ejecuta el plan».
