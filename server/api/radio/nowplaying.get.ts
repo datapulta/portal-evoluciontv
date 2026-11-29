@@ -1,3 +1,5 @@
+import { enforceRateLimit } from '../../utils/requestLimits'
+
 export interface RadioNowPlaying {
   stationName: string
   songText: string
@@ -27,6 +29,7 @@ let cachedData: RadioNowPlaying | null = null
 let cachedAt = 0
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'radio-nowplaying', 180)
   setHeader(event, 'Cache-Control', 'public, max-age=10')
 
   const now = Date.now()

@@ -5,7 +5,7 @@ import { useDb } from '../../../database'
 import { usePortalSession } from '../../../utils/auth'
 import { googleRedirectUri, MOBILE_CALLBACK, safeGoogleRedirect, useGoogleOAuthState } from '../../../utils/googleOAuth'
 import { issueMobileLoginCode } from '../../../utils/mobileLogin'
-import { getClientIp } from '../../../utils/requestLimits'
+import { enforceRateLimit, getClientIp } from '../../../utils/requestLimits'
 
 interface GoogleTokenResponse {
   access_token?: string
@@ -22,6 +22,7 @@ interface GoogleUserInfo {
 }
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'oauth-callback', 30)
   const config = getGoogleConfig(event)
   const query = getQuery(event)
   const code = typeof query.code === 'string' ? query.code : ''

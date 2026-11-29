@@ -4,6 +4,13 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 55 — 2026-11-29 · Remediación de Auditoría EGM
+
+- Rama: `fix/public-endpoint-hardening`. Autorización: `plan_remediacion_seguridad_egm.md` (Proceed button).
+- Evicción FIFO en `requestLimits.ts`, migración de `/api/categories` a Ghost Content API con caché, tope de páginas y reintento limpio en `search.get.ts`, rate limit en `auth/config`, `google`, `callback` y `radio/nowplaying`, mitigación de timing side-channel en `login.post.ts`, plugin `startup-check.ts` fail-fast, endurecimiento de `editorialHtml.ts`, `.dockerignore` con `.env.*`, `USER node` + `HEALTHCHECK` en `Dockerfile`, y `.env.example` actualizado.
+
+---
+
 ## Sesión 54 — 2026-11-29 · Seguridad
 
 - Rama: `fix/public-endpoint-hardening`. Autorización: «entonces ejecuta el plan».

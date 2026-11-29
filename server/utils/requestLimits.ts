@@ -18,9 +18,13 @@ export function enforceRateLimit(event: H3Event, route: string, limit: number) {
 
   const key = route + ':' + getClientIp(event)
   const count = counts.get(key) ?? 0
-  if (count >= limit || (count === 0 && counts.size >= MAX_CLIENTS)) {
+  if (count >= limit) {
     setResponseHeader(event, 'Retry-After', Math.ceil((windowStarted + WINDOW_MS - now) / 1000))
     throw createError({ statusCode: 429, message: 'Demasiadas solicitudes. Inténtalo más tarde.' })
+  }
+  if (count === 0 && counts.size >= MAX_CLIENTS) {
+    const oldestKey = counts.keys().next().value
+    if (oldestKey !== undefined) counts.delete(oldestKey)
   }
   counts.set(key, count + 1)
 }

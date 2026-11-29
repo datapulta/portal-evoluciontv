@@ -4,6 +4,7 @@ import { enforceRateLimit } from '../utils/requestLimits'
 
 const INDEX_LIFETIME_MS = 60_000
 const PAGE_SIZE = 100
+const MAX_PAGES = 10
 
 type SearchEntry = { article: Article; normalized: string }
 let searchIndex: SearchEntry[] = []
@@ -24,7 +25,9 @@ async function refreshIndex(apiUrl: string, contentKey: string) {
   url.searchParams.set('fields', 'id,uuid,title,slug,excerpt,feature_image,featured,published_at,reading_time')
 
   let next: number | null = 1
-  while (next !== null) {
+  let pages = 0
+  while (next !== null && pages < MAX_PAGES) {
+    pages += 1
     url.searchParams.set('page', String(next))
     const response: { posts: Article[]; meta?: { pagination?: { next?: number | null } } } =
       await $fetch(url.toString(), { timeout: 5000, retry: 0 })
@@ -55,9 +58,16 @@ export default defineEventHandler(async (event) => {
 
   if (Date.now() >= refreshAfter && !refreshPromise) {
     refreshPromise = refreshIndex(apiUrl, contentKey)
-      .catch(() => console.warn('[search] No se pudo actualizar el índice editorial.'))
-      .finally(() => {
+      .then(() => {
         refreshAfter = Date.now() + INDEX_LIFETIME_MS
+      })
+      .catch(() => {
+        console.warn('[search] No se pudo actualizar el índice editorial.')
+        if (searchIndex.length > 0) {
+          refreshAfter = Date.now() + INDEX_LIFETIME_MS
+        }
+      })
+      .finally(() => {
         refreshPromise = undefined
       })
   }

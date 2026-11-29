@@ -6,6 +6,8 @@ import { usePortalSession } from '../../utils/auth'
 import { isEmailAuthEnabled } from '../../utils/portalSettings'
 import { enforceRateLimit, getClientIp } from '../../utils/requestLimits'
 
+const DUMMY_PASSWORD_HASH = '00000000000000000000000000000000:' + '0'.repeat(128)
+
 export default defineEventHandler(async (event) => {
   enforceRateLimit(event, 'login', 30)
   if (!(await isEmailAuthEnabled())) {
@@ -38,6 +40,7 @@ export default defineEventHandler(async (event) => {
   const userAgent = getRequestHeader(event, 'user-agent') || 'unknown'
 
   if (!user || !user.isActive) {
+    await verifyPassword(password, DUMMY_PASSWORD_HASH)
     await db.insert(portalLoginLogs).values({
       email: cleanEmail,
       status: 'failed',
@@ -52,6 +55,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (!user.passwordHash) {
+    await verifyPassword(password, DUMMY_PASSWORD_HASH)
     await db.insert(portalLoginLogs).values({
       userId: user.id,
       email: cleanEmail,
@@ -62,7 +66,7 @@ export default defineEventHandler(async (event) => {
 
     throw createError({
       statusCode: 401,
-      statusMessage: 'Esta cuenta fue creada con Google. Usa el botón "Continuar con Google".',
+      statusMessage: 'Credenciales inválidas o cuenta inactiva.',
     })
   }
 

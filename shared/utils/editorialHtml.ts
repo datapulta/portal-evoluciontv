@@ -7,7 +7,7 @@ export function sanitizeEditorialHtml(html: string) {
       'audio', 'figure', 'figcaption', 'iframe', 'img', 'picture', 'source', 'video',
     ],
     allowedAttributes: {
-      '*': ['class', 'id', 'title', 'role', 'aria-*'],
+      '*': ['class', 'title', 'role', 'aria-*'],
       a: ['href', 'target', 'rel'],
       img: ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading'],
       source: ['src', 'srcset', 'type', 'media', 'sizes'],
@@ -24,7 +24,7 @@ export function sanitizeEditorialHtml(html: string) {
     allowProtocolRelative: false,
     transformTags: {
       a(tagName, attribs) {
-        if (attribs.target === '_blank') attribs.rel = 'noopener noreferrer'
+        if (attribs.target?.trim().toLowerCase() === '_blank') attribs.rel = 'noopener noreferrer'
         return { tagName, attribs }
       },
     },

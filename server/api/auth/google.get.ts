@@ -2,8 +2,10 @@ import { getGoogleConfig } from '../../utils/googleConfig'
 import { randomBytes } from 'node:crypto'
 import { requirePortalAuth } from '../../utils/auth'
 import { googleRedirectUri, MOBILE_CALLBACK, MOBILE_PROOF_PATTERN, safeGoogleRedirect, useGoogleOAuthState } from '../../utils/googleOAuth'
+import { enforceRateLimit } from '../../utils/requestLimits'
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'oauth-google', 30)
   const config = getGoogleConfig(event)
 
   if (!config.googleClientId || !config.googleClientSecret) {
