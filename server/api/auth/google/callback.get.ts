@@ -1,3 +1,4 @@
+import { getGoogleConfig } from '../../../utils/googleConfig'
 import { eq, or } from 'drizzle-orm'
 import { portalUsers, portalLoginLogs } from '../../../database/schema'
 import { useDb } from '../../../database'
@@ -19,7 +20,7 @@ interface GoogleUserInfo {
 }
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
+  const config = getGoogleConfig(event)
   const query = getQuery(event)
   const code = typeof query.code === 'string' ? query.code : ''
   const returnedState = typeof query.state === 'string' ? query.state : ''

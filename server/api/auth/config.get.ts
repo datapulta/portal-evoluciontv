@@ -1,7 +1,8 @@
+import { getGoogleConfig } from '../../utils/googleConfig'
 import { isEmailAuthEnabled } from '../../utils/portalSettings'
 
-export default defineEventHandler(async () => {
-  const config = useRuntimeConfig()
+export default defineEventHandler(async (event) => {
+  const config = getGoogleConfig(event)
   const emailAuthEnabled = await isEmailAuthEnabled()
 
   return {

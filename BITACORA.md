@@ -4,6 +4,13 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 51 — 2026-11-29 · Secretos de ejecución
+
+- Rama: `fix/security-secrets-bootstrap`. Autorización: «entonces ejecuta el plan».
+- Retiro de valores literales de PostgreSQL y sesión, validación del secreto y lectura de credenciales Google en ejecución compatible con las variables existentes.
+- Verificación: compilación de Nuxt sin cargar el archivo local de secretos, pruebas HTTP en localhost y validación de variables obligatorias en los scripts.
+- Producción: rotación y comprobación en Dokploy pendientes.
+
 ## Sesión 50 — 2026-11-26 · Limpieza y Ajuste Visual en `/en-vivo` (Sin Parrilla, Sin Investigaciones, Sin Footer)
 
 **Rama activa**: `style/limpiar-seccion-en-vivo` · **Tag**: `v1.0.19`  

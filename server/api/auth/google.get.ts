@@ -1,9 +1,10 @@
+import { getGoogleConfig } from '../../utils/googleConfig'
 import { randomBytes } from 'node:crypto'
 
 export const OAUTH_STATE_COOKIE = 'etv_oauth_state'
 
 export default defineEventHandler((event) => {
-  const config = useRuntimeConfig()
+  const config = getGoogleConfig(event)
 
   if (!config.googleClientId || !config.googleClientSecret) {
     throw createError({

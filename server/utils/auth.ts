@@ -20,8 +20,13 @@ export interface AuthenticatedPortalUser {
  * Obtiene o crea el manejador de sesión sellada HttpOnly para usuarios finales del portal.
  */
 export async function usePortalSession(event: H3Event) {
+  const secret = useRuntimeConfig(event).sessionSecret
+  if (secret.trim().length < 32) {
+    throw createError({ statusCode: 503, statusMessage: 'Sesión no configurada.' })
+  }
+
   return useSession<{ id?: string; email?: string; name?: string }>(event, {
-    password: useRuntimeConfig().sessionSecret,
+    password: secret,
     name: PORTAL_SESSION_NAME,
     cookie: {
       httpOnly: true,

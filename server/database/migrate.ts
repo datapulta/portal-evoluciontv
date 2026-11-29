@@ -1,10 +1,9 @@
 import postgres from 'postgres'
 
-const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://etv_admin:EtvDbPassword2026SecureKey99@159.195.13.43:5433/panel_evoluciontv'
-
 async function runMigration() {
+  const connectionString = process.env.NUXT_DATABASE_URL || process.env.DATABASE_URL
+  if (!connectionString) throw new Error('Configura DATABASE_URL o NUXT_DATABASE_URL.')
+
   console.log('Connecting to PostgreSQL database...')
   const sql = postgres(connectionString)
 
@@ -61,10 +60,13 @@ async function runMigration() {
     console.log('Portal auth migration completed successfully!')
   } catch (error) {
     console.error('Migration failed:', error)
-    process.exit(1)
+    process.exitCode = 1
   } finally {
     await sql.end()
   }
 }
 
-runMigration()
+runMigration().catch((error: Error) => {
+  console.error(error.message)
+  process.exitCode = 1
+})
