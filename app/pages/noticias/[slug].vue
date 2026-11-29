@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sanitizeEditorialHtml } from '~~/shared/utils/editorialHtml'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useNews } from '~/composables/useNews'
@@ -153,7 +154,7 @@ const perplexityUrl = computed(() => {
 // Omite el primer párrafo del cuerpo si ya se despliega en el encabezado como excerpt/bajada
 const formattedArticleHtml = computed(() => {
   if (!article.value?.html) return ''
-  const html = article.value.html
+  const html = sanitizeEditorialHtml(article.value.html)
   if (article.value.excerpt) {
     const cleanExcerpt = article.value.excerpt.trim().replace(/\s+/g, ' ')
     const firstPRegex = /<p\b[^>]*>(.*?)<\/p>/is
@@ -267,7 +268,7 @@ useHead({
   ],
   script: computed(() =>
     newsArticleSchema.value
-      ? [{ type: 'application/ld+json', innerHTML: newsArticleSchema.value }]
+      ? [{ type: 'application/ld+json', innerHTML: newsArticleSchema.value.replace(/</g, '\\u003c') }]
       : []
   )
 })

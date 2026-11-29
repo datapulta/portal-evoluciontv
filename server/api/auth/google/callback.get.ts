@@ -5,6 +5,7 @@ import { useDb } from '../../../database'
 import { usePortalSession } from '../../../utils/auth'
 import { googleRedirectUri, MOBILE_CALLBACK, safeGoogleRedirect, useGoogleOAuthState } from '../../../utils/googleOAuth'
 import { issueMobileLoginCode } from '../../../utils/mobileLogin'
+import { getClientIp } from '../../../utils/requestLimits'
 
 interface GoogleTokenResponse {
   access_token?: string
@@ -80,7 +81,7 @@ export default defineEventHandler(async (event) => {
   const avatarUrl = googleUser.picture || null
   const db = useDb()
   const now = new Date()
-  const ip = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1'
+  const ip = getClientIp(event)
   const userAgent = getRequestHeader(event, 'user-agent') || 'unknown'
 
   let [user] = await db

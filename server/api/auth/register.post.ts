@@ -4,10 +4,12 @@ import { useDb } from '../../database'
 import { hashPassword } from '../../utils/password'
 import { usePortalSession } from '../../utils/auth'
 import { isEmailAuthEnabled } from '../../utils/portalSettings'
+import { enforceRateLimit, getClientIp } from '../../utils/requestLimits'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'register', 12)
   if (!(await isEmailAuthEnabled())) {
     throw createError({
       statusCode: 403,
@@ -86,7 +88,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const ip = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1'
+  const ip = getClientIp(event)
   const userAgent = getRequestHeader(event, 'user-agent') || 'unknown'
 
   await db.insert(portalLoginLogs).values({

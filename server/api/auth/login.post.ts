@@ -4,8 +4,10 @@ import { useDb } from '../../database'
 import { verifyPassword } from '../../utils/password'
 import { usePortalSession } from '../../utils/auth'
 import { isEmailAuthEnabled } from '../../utils/portalSettings'
+import { enforceRateLimit, getClientIp } from '../../utils/requestLimits'
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'login', 30)
   if (!(await isEmailAuthEnabled())) {
     throw createError({
       statusCode: 403,
@@ -32,7 +34,7 @@ export default defineEventHandler(async (event) => {
     .where(eq(portalUsers.email, cleanEmail))
     .limit(1)
 
-  const ip = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1'
+  const ip = getClientIp(event)
   const userAgent = getRequestHeader(event, 'user-agent') || 'unknown'
 
   if (!user || !user.isActive) {

@@ -4,6 +4,12 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 54 — 2026-11-29 · Seguridad
+
+- Rama: `fix/public-endpoint-hardening`. Autorización: «entonces ejecuta el plan».
+- Límites de solicitudes, búsqueda paginada con índice en memoria y sanitización editorial. Pruebas locales de Nuxt, auditoría npm, búsqueda histórica, radio simulada y canje móvil.
+- Producción pendiente de verificación.
+
 ## Sesión 53 — 2026-11-29 · Dependencias web de seguridad
 
 - Rama: `fix/security-dependencies`. Autorización: «entonces ejecuta el plan».
