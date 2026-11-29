@@ -4,6 +4,11 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 52 — 2026-11-29 · Verificación de acceso con Google
+
+- Rama: `fix/google-oauth-identity`. Autorización: «entonces ejecuta el plan».
+- Vinculación explícita de Google y canje móvil temporal de un uso. La migración agrega una tabla de códigos que debe crearse antes de desplegar. La prueba local verificó vinculación, código vencido, repetido y cuenta suspendida.
+
 ## Sesión 51 — 2026-11-29 · Secretos de ejecución
 
 - Rama: `fix/security-secrets-bootstrap`. Autorización: «entonces ejecuta el plan».

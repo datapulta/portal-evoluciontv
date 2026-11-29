@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, boolean, timestamp, serial } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, varchar, text, boolean, timestamp, serial, index } from 'drizzle-orm/pg-core'
 
 export const portalUsers = pgTable('portal_users', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -32,3 +32,10 @@ export const portalSettings = pgTable('portal_settings', {
   value: text('value').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const portalMobileLoginCodes = pgTable('portal_mobile_login_codes', {
+  codeHash: varchar('code_hash', { length: 64 }).primaryKey(),
+  challenge: varchar('challenge', { length: 43 }).notNull(),
+  userId: uuid('user_id').notNull().references(() => portalUsers.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+}, table => [index('portal_mobile_login_codes_expires_idx').on(table.expiresAt)])

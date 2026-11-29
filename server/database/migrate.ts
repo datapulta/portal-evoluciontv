@@ -57,6 +57,19 @@ async function runMigration() {
       ON CONFLICT (key) DO NOTHING;
     `
 
+    await sql`
+      CREATE TABLE IF NOT EXISTS portal_mobile_login_codes (
+        code_hash VARCHAR(64) PRIMARY KEY,
+        challenge VARCHAR(43) NOT NULL,
+        user_id UUID NOT NULL REFERENCES portal_users(id) ON DELETE CASCADE,
+        expires_at TIMESTAMPTZ NOT NULL
+      );
+    `
+    await sql`
+      CREATE INDEX IF NOT EXISTS portal_mobile_login_codes_expires_idx
+      ON portal_mobile_login_codes (expires_at);
+    `
+
     console.log('Portal auth migration completed successfully!')
   } catch (error) {
     console.error('Migration failed:', error)

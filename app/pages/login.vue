@@ -35,6 +35,10 @@ if (route.query.error === 'google_auth_failed') {
   errorMessage.value = 'No se pudo completar el inicio de sesión con Google. Inténtalo de nuevo.'
 } else if (route.query.error === 'account_disabled') {
   errorMessage.value = 'Tu cuenta se encuentra desactivada.'
+} else if (route.query.error === 'google_link_required') {
+  errorMessage.value = 'Ya existe una cuenta con ese correo. Accede con tu cuenta actual y vincula Google desde tu perfil.'
+} else if (route.query.error === 'app_update_required') {
+  errorMessage.value = 'Actualiza la app de Evolución TV para iniciar sesión desde Android.'
 }
 
 const redirectTarget = computed(() => {

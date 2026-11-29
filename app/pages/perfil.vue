@@ -13,6 +13,10 @@ useHead({
 
 const router = useRouter()
 const { user, logout } = useAuth()
+const route = useRoute()
+const { data: authConfig } = await useAsyncData('portal-auth-config', () =>
+  $fetch<{ emailAuthEnabled: boolean; googleAuthEnabled: boolean }>('/api/auth/config')
+)
 const loggingOut = ref(false)
 
 const initials = computed(() => {
@@ -98,6 +102,19 @@ async function handleLogout() {
           </button>
         </div>
 
+        <p v-if="route.query.google === 'linked'" role="status" class="mb-4 text-sm text-neutral-600 dark:text-neutral-300">
+          Cuenta de Google vinculada.
+        </p>
+        <p v-else-if="route.query.google === 'conflict'" role="alert" class="mb-4 text-sm text-red-600 dark:text-red-400">
+          Usa una cuenta de Google con el mismo correo y sin otro perfil vinculado.
+        </p>
+        <a
+          v-if="authConfig?.googleAuthEnabled && user?.authProvider === 'local' && route.query.google !== 'linked'"
+          href="/api/auth/google?link=1"
+          class="mb-4 inline-flex rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold dark:border-neutral-700"
+        >
+          Vincular cuenta de Google
+        </a>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-200 dark:border-neutral-800">
           <div class="rounded-xl bg-neutral-50 dark:bg-neutral-950/70 border border-neutral-200/80 dark:border-neutral-800 p-4">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">
