@@ -4,6 +4,13 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 56 — 2026-12-01 · Integración de Estación Propia `evolucion_radio`
+
+- Rama: `fix/public-endpoint-hardening`.
+- Actualizados `app/composables/useRadio.ts` (`https://r3.webia.studio/listen/evolucion_radio/radio.mp3`) y `server/api/radio/nowplaying.get.ts` (`https://r3.webia.studio/api/nowplaying/evolucion_radio`) hacia la nueva estación **Evolución Radio** en AzuraCast.
+
+---
+
 ## Sesión 55 — 2026-11-29 · Remediación de Auditoría EGM
 
 - Rama: `fix/public-endpoint-hardening`. Autorización: `plan_remediacion_seguridad_egm.md` (Proceed button).

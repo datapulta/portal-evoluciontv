@@ -11,7 +11,7 @@ export interface RadioNowPlaying {
   isLive: boolean
 }
 
-const AZURACAST_NOWPLAYING_URL = 'https://r3.webia.studio/api/nowplaying/estereo_fonik'
+const AZURACAST_NOWPLAYING_URL = 'https://r3.webia.studio/api/nowplaying/evolucion_radio'
 const CACHE_TTL_MS = 15_000
 
 const DEFAULT_RESPONSE: RadioNowPlaying = {
