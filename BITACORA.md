@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 62 — 2026-12-02 · Limpieza de AUDIO HD y Roster de Locutores y Creadores
+
+- Rama: `feat/radio-roster-locutores` · Tag: `v1.2.1`.
+- Eliminada la etiqueta técnica `AUDIO HD` y las menciones técnicas equivalentes en `app/pages/radio.vue`.
+- Añadida sección dentro de la cabina de `app/pages/radio.vue` con acceso directo al roster de locutores y creadores (`/locutores`).
+- Creados `app/data/roster.ts` y `app/pages/locutores.vue` con filtros por categoría (*Todos*, *Locutores*, *Creadores de Contenido*).
+
+---
+
 ## Sesión 61 — 2026-12-02 · Continuidad Musical, Mini Reproductor Limpio y Boletín Próximamente
 
 - Rama: `feat/miniplayer-continuidad-y-boletin` · Tag: `v1.2.0`.

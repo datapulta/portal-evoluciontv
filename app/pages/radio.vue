@@ -7,7 +7,7 @@ useHead({
   meta: [
     {
       name: 'description',
-      content: 'Escucha Evolución Radio en vivo las 24 horas en audio de calidad HD. Música, cultura alternativa y señal digital independiente.'
+      content: 'Escucha Evolución Radio en vivo las 24 horas. Música, cultura alternativa y señal digital independiente.'
     },
     {
       property: 'og:title',
@@ -15,7 +15,7 @@ useHead({
     },
     {
       property: 'og:description',
-      content: 'Transmisión continua de Evolución Radio en audio de calidad HD.'
+      content: 'Transmisión continua de Evolución Radio las 24 horas.'
     }
   ]
 })
@@ -166,10 +166,30 @@ const {
                   </p>
                 </div>
               </div>
+            </div>
 
-              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-etv-blue-600 dark:text-etv-blue-400 shrink-0">
-                AUDIO HD
-              </span>
+            <!-- Sección de Roster de Locutores y Creadores dentro del reproductor -->
+            <div class="bg-gradient-to-r from-etv-blue-50/80 to-etv-orange-50/70 dark:from-etv-blue-950/30 dark:to-etv-orange-950/20 border border-etv-blue-200/70 dark:border-neutral-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-wider text-etv-blue-600 dark:text-etv-blue-400">
+                  Talento al aire
+                </p>
+                <p class="text-sm font-bold text-neutral-900 dark:text-white">
+                  Voces y Creadores de Evolución
+                </p>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400">
+                  Conoce a los locutores y creadores de contenido detrás de la señal.
+                </p>
+              </div>
+              <NuxtLink
+                to="/locutores"
+                class="inline-flex items-center justify-center gap-2 shrink-0 bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all hover:scale-[1.02] active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Ver Roster
+              </NuxtLink>
             </div>
 
             <!-- Redes sociales y salto rápido a TV -->
