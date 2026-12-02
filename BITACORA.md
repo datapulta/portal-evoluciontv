@@ -4,6 +4,13 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 59 — 2026-12-02 · Conexión fresca en Radio para disparar Intro
+
+- Rama: `feat/editorial-audio-player` · Tag: `v1.0.23`.
+- Actualizado `app/composables/useRadio.ts` para abrir una conexión limpia (`?t=timestamp`) al presionar Play y garantizar que suene la intro de Icecast en `evolucion_radio`.
+
+---
+
 ## Sesión 58 — 2026-12-01 · Limpieza de etiqueta en Reproductor Editorial
 
 - Rama: `feat/editorial-audio-player` · Tag: `v1.0.22`.

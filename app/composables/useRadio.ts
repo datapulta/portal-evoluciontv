@@ -146,9 +146,8 @@ export const useRadio = () => {
     if (streamUrl.value) {
       try {
         isLoading.value = true
-        if (audio.src !== streamUrl.value) {
-          audio.src = streamUrl.value
-        }
+        const separator = streamUrl.value.includes('?') ? '&' : '?'
+        audio.src = `${streamUrl.value}${separator}t=${Date.now()}`
         await audio.play()
         isPlaying.value = true
         setupMediaSession()
