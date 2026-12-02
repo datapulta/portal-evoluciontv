@@ -4,6 +4,13 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 58 — 2026-12-01 · Limpieza de etiqueta en Reproductor Editorial
+
+- Rama: `feat/editorial-audio-player` · Tag: `v1.0.22`.
+- Eliminada la etiqueta `REPRODUCTOR PROTEGIDO · ETV` en `app/components/EditorialAudioPlayer.vue` para una interfaz más limpia.
+
+---
+
 ## Sesión 57 — 2026-12-01 · Reproductor de Audio Editorial Protegido (Nivel 1 + 2)
 
 - Rama: `feat/editorial-audio-player` · Tag: `v1.0.21`.

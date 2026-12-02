@@ -165,11 +165,7 @@ onUnmounted(() => {
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-etv-orange-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-etv-orange-400"></span>
-              REPRODUCTOR PROTEGIDO · ETV
-            </span>
-            <h4 class="text-sm sm:text-base font-bold text-white truncate mt-0.5">
+            <h4 class="text-sm sm:text-base font-bold text-white truncate">
               {{ displayTitle }}
             </h4>
             <p class="text-xs text-neutral-400 truncate">
