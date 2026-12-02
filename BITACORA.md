@@ -4,6 +4,14 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 63 — 2026-12-02 · Optimización de Espacios en Reproductor `/radio` y Deploy
+
+- Rama: `fix/radio-espacios-responsive` · Tag: `v1.2.2`.
+- Reestructurado el diseño de `app/pages/radio.vue` para equilibrar las dos columnas en desktop (botón Play junto a título y tarjeta "Sonando ahora"), moviendo la franja de Roster (`Talento al aire`) y el pie de redes/TV a ancho completo dentro de la cabina.
+- Reducidos márgenes y paddings en móvil y desktop para eliminar espacios muertos.
+
+---
+
 ## Sesión 62 — 2026-12-02 · Limpieza de AUDIO HD y Roster de Locutores y Creadores
 
 - Rama: `feat/radio-roster-locutores` · Tag: `v1.2.1`.
