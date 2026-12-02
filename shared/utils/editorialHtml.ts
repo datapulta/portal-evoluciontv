@@ -12,7 +12,7 @@ export function sanitizeEditorialHtml(html: string) {
       img: ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading'],
       source: ['src', 'srcset', 'type', 'media', 'sizes'],
       video: ['src', 'poster', 'width', 'height', 'controls', 'preload', 'playsinline'],
-      audio: ['src', 'controls', 'preload'],
+      audio: ['src', 'controls', 'preload', 'data-title', 'data-artist', 'data-cover'],
       iframe: ['src', 'width', 'height', 'loading', 'allowfullscreen', 'allow'],
       td: ['colspan', 'rowspan'],
       th: ['colspan', 'rowspan', 'scope'],

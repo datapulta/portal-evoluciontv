@@ -4,6 +4,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useNews } from '~/composables/useNews'
 import NewsCard from '~/components/NewsCard.vue'
+import EditorialAudioPlayer from '~/components/EditorialAudioPlayer.vue'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
@@ -170,6 +171,47 @@ const formattedArticleHtml = computed(() => {
     }
   }
   return html
+})
+
+type ArticleSegment =
+  | { type: 'html'; content: string }
+  | { type: 'audio'; src: string; title?: string; artist?: string; cover?: string }
+
+function parseAttr(attrs: string, name: string): string | undefined {
+  const re = new RegExp(`${name}=["']([^"']*)["']`, 'i')
+  return attrs.match(re)?.[1]
+}
+
+const articleSegments = computed<ArticleSegment[]>(() => {
+  const raw = formattedArticleHtml.value
+  if (!raw) return []
+
+  const segments: ArticleSegment[] = []
+  const audioRegex = /<audio\b([^>]*)>(?:[\s\S]*?<\/audio>)?/gi
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = audioRegex.exec(raw)) !== null) {
+    const before = raw.slice(lastIndex, match.index).trim()
+    if (before) segments.push({ type: 'html', content: before })
+
+    const attrs = match[1] || ''
+    const src = parseAttr(attrs, 'src')
+    if (src) {
+      segments.push({
+        type: 'audio',
+        src,
+        title: parseAttr(attrs, 'data-title'),
+        artist: parseAttr(attrs, 'data-artist'),
+        cover: parseAttr(attrs, 'data-cover'),
+      })
+    }
+    lastIndex = match.index + match[0].length
+  }
+
+  const after = raw.slice(lastIndex).trim()
+  if (after) segments.push({ type: 'html', content: after })
+  return segments
 })
 
 const newsArticleSchema = computed(() => {
@@ -434,10 +476,20 @@ const formatDate = (dateStr?: string) => {
 
       <!-- Cuerpo del Artículo con Tipografía Editorial Serif (Newsreader) -->
       <div
-        v-if="formattedArticleHtml"
+        v-if="articleSegments.length"
         class="prose-news font-serif text-neutral-800 dark:text-neutral-200 leading-relaxed space-y-6 text-lg md:text-[1.2rem]"
-        v-html="formattedArticleHtml"
-      ></div>
+      >
+        <template v-for="(segment, idx) in articleSegments" :key="idx">
+          <EditorialAudioPlayer
+            v-if="segment.type === 'audio'"
+            :src="segment.src"
+            :title="segment.title"
+            :artist="segment.artist"
+            :cover="segment.cover"
+          />
+          <div v-else v-html="segment.content"></div>
+        </template>
+      </div>
       <div v-else class="font-serif text-neutral-600 dark:text-neutral-400 text-lg leading-relaxed py-8">
         <p>{{ article.excerpt }}</p>
       </div>

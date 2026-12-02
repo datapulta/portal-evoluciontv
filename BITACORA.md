@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 57 — 2026-12-01 · Reproductor de Audio Editorial Protegido (Nivel 1 + 2)
+
+- Rama: `feat/editorial-audio-player` · Tag: `v1.0.21`.
+- Creado `app/components/EditorialAudioPlayer.vue` (reproductor propio Midnight Glass sin UI nativa de descarga y con bloqueo de clic derecho) e integrado por segmentos en `app/pages/noticias/[slug].vue`.
+- Implementado proxy HMAC temporal en `server/utils/audioToken.ts`, `server/api/media/audio-token.post.ts` y `server/api/media/audio.get.ts` con soporte `Range` (`206`) y bloqueo de apertura directa en pestaña nueva (`403`).
+- Permitidos `data-title`, `data-artist` y `data-cover` en `shared/utils/editorialHtml.ts`.
+
+---
+
 ## Sesión 56 — 2026-12-01 · Integración de Estación Propia `evolucion_radio`
 
 - Rama: `fix/public-endpoint-hardening`.
