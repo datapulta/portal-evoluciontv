@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 61 — 2026-12-02 · Continuidad Musical, Mini Reproductor Limpio y Boletín Próximamente
+
+- Rama: `feat/miniplayer-continuidad-y-boletin` · Tag: `v1.2.0`.
+- Creado `app/composables/useEditorialAudio.ts` y conectado con `EditorialAudioPlayer.vue`, `useRadio.ts` y `RadioPlayer.vue` para continuar reproduciendo canciones de artículos al navegar y cambiar a Radio en vivo al pulsar "Radio en vivo".
+- Eliminada la barra de volumen de `RadioPlayer.vue`, corregida la mayúscula `EVOLUCIÓN Radio` y añadido botón visible `Minimizar`.
+- Actualizada la tarjeta de boletín en `app/pages/index.vue` a estado **Próximamente**.
+
+---
+
 ## Sesión 60 — 2026-12-02 · Reproducción Automática de Intro desde `portal_settings`
 
 - Rama: `feat/radio-intro-player` · Tag: `v1.1.0`.

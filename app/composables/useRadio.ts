@@ -1,5 +1,6 @@
 import { ref, onMounted } from 'vue'
 import type { RadioNowPlaying } from '~~/server/api/radio/nowplaying.get'
+import { useEditorialAudio } from './useEditorialAudio'
 
 // URL de streaming configurable para Evolución Radio (Icecast / Shoutcast / MP3 / AAC)
 export const DEFAULT_RADIO_STREAM_URL = 'https://r3.webia.studio/listen/evolucion_radio/radio.mp3'
@@ -175,6 +176,8 @@ export const useRadio = () => {
     }
 
     userPaused = false
+    const { stopTrack } = useEditorialAudio()
+    stopTrack()
     if (streamUrl.value) {
       try {
         isLoading.value = true

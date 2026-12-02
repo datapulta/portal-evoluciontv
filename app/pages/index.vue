@@ -345,49 +345,22 @@ const submitNewsletter = async () => {
     <section class="max-w-7xl mx-auto px-4 pb-24 md:pb-16">
       <div class="bg-gradient-to-r from-etv-orange-50 via-white to-etv-blue-50 dark:from-etv-orange-950/30 dark:via-neutral-900 dark:to-etv-blue-950/30 border border-etv-orange-200 dark:border-etv-blue-900/40 rounded-3xl p-5 sm:p-8 md:p-12 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8 shadow-sm dark:shadow-2xl">
         <div class="space-y-3 max-w-xl">
-          <span class="text-etv-blue-600 dark:text-etv-blue-400 font-bold text-xs uppercase tracking-widest">
-            Comunidad Independiente
+          <span class="inline-flex items-center gap-2 text-etv-blue-600 dark:text-etv-blue-400 font-bold text-xs uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-etv-orange-500 animate-pulse"></span>
+            Comunidad Independiente · Próximamente
           </span>
           <h3 class="text-2xl md:text-3xl font-black text-neutral-900 dark:text-white">
-            Recibe las noticias de Evolución TV en tu correo
+            Muy pronto: boletín informativo en tu correo
           </h3>
           <p class="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
-            Suscríbete a nuestro boletín matutino con las coberturas exclusivas, análisis de coyuntura y resúmenes de nuestra señal informativa.
+            Estamos preparando nuestro resumen editorial con coberturas exclusivas, análisis de coyuntura y lo más destacado de Evolución TV.
           </p>
         </div>
 
-        <div class="w-full lg:w-auto space-y-2.5">
-          <form @submit.prevent="submitNewsletter" class="flex flex-col sm:flex-row gap-3">
-            <input
-              v-model="newsletterEmail"
-              type="email"
-              required
-              :disabled="newsletterStatus === 'loading'"
-              placeholder="tu.correo@ejemplo.com"
-              aria-label="Correo electrónico para el boletín"
-              class="w-full sm:w-auto sm:min-w-[280px] bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white text-sm px-4 py-3 rounded-xl focus:border-etv-blue-500 shadow-inner disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              :disabled="newsletterStatus === 'loading'"
-              class="bg-etv-orange-500 hover:bg-etv-orange-400 text-neutral-950 font-black text-sm px-6 py-3 rounded-xl transition-colors cursor-pointer shadow-lg shadow-etv-orange-900/20 disabled:opacity-60 shrink-0"
-            >
-              {{ newsletterStatus === 'loading' ? 'Registrando...' : 'Suscribirme' }}
-            </button>
-          </form>
-
-          <p
-            v-if="newsletterMessage"
-            :class="[
-              'text-xs font-semibold px-1',
-              newsletterStatus === 'success'
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-etv-orange-700 dark:text-etv-orange-400'
-            ]"
-            role="status"
-          >
-            {{ newsletterMessage }}
-          </p>
+        <div class="w-full lg:w-auto flex justify-start lg:justify-end">
+          <span class="inline-flex items-center gap-2 bg-etv-orange-500/15 border border-etv-orange-500/35 text-etv-orange-700 dark:text-etv-orange-400 font-black text-xs uppercase tracking-wider px-5 py-3 rounded-xl">
+            Disponible próximamente
+          </span>
         </div>
       </div>
     </section>
