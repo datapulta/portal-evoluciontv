@@ -1,8 +1,10 @@
 import { getGhostConfig, createGhostAdminToken } from '~~/server/utils/ghostAdmin'
+import { enforceRateLimit } from '../utils/requestLimits'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'newsletter', 12)
   const body = await readBody<{ email?: string; name?: string }>(event)
   const email = String(body?.email || '').trim().toLowerCase()
   const name = String(body?.name || '').trim()
@@ -37,7 +39,7 @@ export default defineEventHandler(async (event) => {
             email,
             ...(name ? { name } : {}),
             labels: [{ name: 'boletin-web' }],
-            note: 'Suscripción registrada desde panel-evoluciontv'
+            note: 'Suscripción registrada desde portal-evoluciontv'
           }
         ]
       }

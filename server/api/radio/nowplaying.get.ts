@@ -1,3 +1,5 @@
+import { enforceRateLimit } from '../../utils/requestLimits'
+
 export interface RadioNowPlaying {
   stationName: string
   songText: string
@@ -9,7 +11,7 @@ export interface RadioNowPlaying {
   isLive: boolean
 }
 
-const AZURACAST_NOWPLAYING_URL = 'https://r3.webia.studio/api/nowplaying/estereo_fonik'
+const AZURACAST_NOWPLAYING_URL = 'https://r3.webia.studio/api/nowplaying/evolucion_radio'
 const CACHE_TTL_MS = 15_000
 
 const DEFAULT_RESPONSE: RadioNowPlaying = {
@@ -27,6 +29,7 @@ let cachedData: RadioNowPlaying | null = null
 let cachedAt = 0
 
 export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'radio-nowplaying', 180)
   setHeader(event, 'Cache-Control', 'public, max-age=10')
 
   const now = Date.now()

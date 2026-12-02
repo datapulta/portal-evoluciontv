@@ -19,9 +19,20 @@ export interface AuthenticatedPortalUser {
 /**
  * Obtiene o crea el manejador de sesión sellada HttpOnly para usuarios finales del portal.
  */
+const INSECURE_PLACEHOLDER_SECRET = 'reemplazar-por-clave-secreta-minimo-32-caracteres'
+
+export function getPortalSessionSecret(event: H3Event) {
+  const secret = String(useRuntimeConfig(event).sessionSecret || process.env.NITRO_SESSION_SECRET || '').trim()
+  if (secret.length < 32 || secret === INSECURE_PLACEHOLDER_SECRET) {
+    throw createError({ statusCode: 503, statusMessage: 'Sesión no configurada.' })
+  }
+
+  return secret
+}
+
 export async function usePortalSession(event: H3Event) {
   return useSession<{ id?: string; email?: string; name?: string }>(event, {
-    password: useRuntimeConfig().sessionSecret,
+    password: getPortalSessionSecret(event),
     name: PORTAL_SESSION_NAME,
     cookie: {
       httpOnly: true,

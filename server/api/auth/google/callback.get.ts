@@ -1,8 +1,11 @@
-import { eq, or } from 'drizzle-orm'
+import { getGoogleConfig } from '../../../utils/googleConfig'
+import { and, eq, isNull } from 'drizzle-orm'
 import { portalUsers, portalLoginLogs } from '../../../database/schema'
 import { useDb } from '../../../database'
 import { usePortalSession } from '../../../utils/auth'
-import { OAUTH_STATE_COOKIE } from '../google.get'
+import { googleRedirectUri, MOBILE_CALLBACK, safeGoogleRedirect, useGoogleOAuthState } from '../../../utils/googleOAuth'
+import { issueMobileLoginCode } from '../../../utils/mobileLogin'
+import { enforceRateLimit, getClientIp } from '../../../utils/requestLimits'
 
 interface GoogleTokenResponse {
   access_token?: string
@@ -19,40 +22,29 @@ interface GoogleUserInfo {
 }
 
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig()
+  enforceRateLimit(event, 'oauth-callback', 30)
+  const config = getGoogleConfig(event)
   const query = getQuery(event)
   const code = typeof query.code === 'string' ? query.code : ''
   const returnedState = typeof query.state === 'string' ? query.state : ''
 
-  const rawCookie = getCookie(event, OAUTH_STATE_COOKIE)
-  deleteCookie(event, OAUTH_STATE_COOKIE, { path: '/' })
-
-  if (!code || !returnedState || !rawCookie || !config.googleClientId || !config.googleClientSecret) {
+  const stateSession = await useGoogleOAuthState(event)
+  const oauthState = { ...stateSession.data }
+  await stateSession.clear()
+  setResponseHeader(event, 'Cache-Control', 'no-store')
+  if (!code || !returnedState || oauthState.state !== returnedState || !config.googleClientId || !config.googleClientSecret) {
     return sendRedirect(event, '/login?error=google_auth_failed', 302)
   }
 
-  let parsedState: { state?: string; redirect?: string } = {}
-  try {
-    parsedState = JSON.parse(Buffer.from(rawCookie, 'base64url').toString('utf8'))
-  } catch {
+  const safeRedirect = safeGoogleRedirect(oauthState.redirect)
+  const mobile = safeRedirect === MOBILE_CALLBACK
+  if (mobile && !oauthState.challenge && process.env.ALLOW_LEGACY_MOBILE_OAUTH !== 'true') {
+    return sendRedirect(event, '/login?error=app_update_required', 302)
+  }
+  const session = await usePortalSession(event)
+  if (oauthState.linkUserId && session.data.id !== oauthState.linkUserId) {
     return sendRedirect(event, '/login?error=google_auth_failed', 302)
   }
-
-  if (!parsedState.state || parsedState.state !== returnedState) {
-    return sendRedirect(event, '/login?error=google_auth_failed', 302)
-  }
-
-  const isMobileDeepLink = parsedState.redirect === 'evoluciontv://auth/callback'
-  const safeRedirect =
-    isMobileDeepLink ||
-    (typeof parsedState.redirect === 'string' &&
-      parsedState.redirect.startsWith('/') &&
-      !parsedState.redirect.startsWith('//'))
-      ? parsedState.redirect
-      : '/'
-
-  const origin = getRequestURL(event).origin
-  const redirectUri = `${origin}/api/auth/google/callback`
 
   let googleUser: GoogleUserInfo
   try {
@@ -63,7 +55,7 @@ export default defineEventHandler(async (event) => {
         code,
         client_id: config.googleClientId,
         client_secret: config.googleClientSecret,
-        redirect_uri: redirectUri,
+        redirect_uri: googleRedirectUri(event),
         grant_type: 'authorization_code',
       }).toString(),
     })
@@ -81,7 +73,7 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, '/login?error=google_auth_failed', 302)
   }
 
-  if (!googleUser?.sub || !googleUser?.email) {
+  if (!googleUser?.sub || !googleUser?.email || googleUser.email_verified !== true) {
     return sendRedirect(event, '/login?error=google_auth_failed', 302)
   }
 
@@ -90,14 +82,30 @@ export default defineEventHandler(async (event) => {
   const avatarUrl = googleUser.picture || null
   const db = useDb()
   const now = new Date()
-  const ip = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1'
+  const ip = getClientIp(event)
   const userAgent = getRequestHeader(event, 'user-agent') || 'unknown'
 
   let [user] = await db
     .select()
     .from(portalUsers)
-    .where(or(eq(portalUsers.googleId, googleUser.sub), eq(portalUsers.email, cleanEmail)))
+    .where(eq(portalUsers.googleId, googleUser.sub))
     .limit(1)
+
+  if (oauthState.linkUserId && user && user.id !== oauthState.linkUserId) {
+    return sendRedirect(event, '/perfil?google=conflict', 302)
+  }
+  if (!user) {
+    const [existing] = await db.select().from(portalUsers)
+      .where(eq(portalUsers.email, cleanEmail)).limit(1)
+    if (existing) {
+      if (existing.googleId || oauthState.linkUserId !== existing.id) {
+        return sendRedirect(event, oauthState.linkUserId ? '/perfil?google=conflict' : '/login?error=google_link_required', 302)
+      }
+      user = existing
+    } else if (oauthState.linkUserId) {
+      return sendRedirect(event, '/perfil?google=conflict', 302)
+    }
+  }
 
   if (user) {
     if (!user.isActive) {
@@ -120,12 +128,15 @@ export default defineEventHandler(async (event) => {
         lastLoginAt: now,
         updatedAt: now,
       })
-      .where(eq(portalUsers.id, user.id))
+      .where(and(
+        eq(portalUsers.id, user.id),
+        eq(portalUsers.isActive, true),
+        user.googleId ? eq(portalUsers.googleId, googleUser.sub) : isNull(portalUsers.googleId),
+      ))
       .returning()
 
-    if (updated) {
-      user = updated
-    }
+    if (!updated) return sendRedirect(event, '/login?error=google_auth_failed', 302)
+    user = updated
   } else {
     const [created] = await db
       .insert(portalUsers)
@@ -138,6 +149,7 @@ export default defineEventHandler(async (event) => {
         isActive: true,
         lastLoginAt: now,
       })
+      .onConflictDoNothing()
       .returning()
 
     if (!created) {
@@ -154,15 +166,20 @@ export default defineEventHandler(async (event) => {
     userAgent,
   })
 
-  const session = await usePortalSession(event)
+  if (mobile && oauthState.challenge) {
+    const mobileUri = new URL(MOBILE_CALLBACK)
+    mobileUri.searchParams.set('code', await issueMobileLoginCode(user.id, oauthState.challenge))
+    return sendRedirect(event, mobileUri.toString(), 302)
+  }
+
   await session.update({
     id: user.id,
     email: user.email,
     name: user.name,
   })
 
-  if (isMobileDeepLink) {
-    const mobileUri = new URL('evoluciontv://auth/callback')
+  if (mobile) {
+    const mobileUri = new URL(MOBILE_CALLBACK)
     mobileUri.searchParams.set('id', String(user.id))
     mobileUri.searchParams.set('name', user.name)
     mobileUri.searchParams.set('email', user.email)
@@ -172,5 +189,5 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, mobileUri.toString(), 302)
   }
 
-  return sendRedirect(event, safeRedirect, 302)
+  return sendRedirect(event, oauthState.linkUserId ? '/perfil?google=linked' : safeRedirect, 302)
 })

@@ -4,6 +4,44 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 56 — 2026-12-01 · Integración de Estación Propia `evolucion_radio`
+
+- Rama: `fix/public-endpoint-hardening`.
+- Actualizados `app/composables/useRadio.ts` (`https://r3.webia.studio/listen/evolucion_radio/radio.mp3`) y `server/api/radio/nowplaying.get.ts` (`https://r3.webia.studio/api/nowplaying/evolucion_radio`) hacia la nueva estación **Evolución Radio** en AzuraCast.
+
+---
+
+## Sesión 55 — 2026-11-29 · Remediación de Auditoría EGM
+
+- Rama: `fix/public-endpoint-hardening`. Autorización: `plan_remediacion_seguridad_egm.md` (Proceed button).
+- Evicción FIFO en `requestLimits.ts`, migración de `/api/categories` a Ghost Content API con caché, tope de páginas y reintento limpio en `search.get.ts`, rate limit en `auth/config`, `google`, `callback` y `radio/nowplaying`, mitigación de timing side-channel en `login.post.ts`, plugin `startup-check.ts` fail-fast, endurecimiento de `editorialHtml.ts`, `.dockerignore` con `.env.*`, `USER node` + `HEALTHCHECK` en `Dockerfile`, y `.env.example` actualizado.
+
+---
+
+## Sesión 54 — 2026-11-29 · Seguridad
+
+- Rama: `fix/public-endpoint-hardening`. Autorización: «entonces ejecuta el plan».
+- Límites de solicitudes, búsqueda paginada con índice en memoria y sanitización editorial. Pruebas locales de Nuxt, auditoría npm, búsqueda histórica, radio simulada y canje móvil.
+- Producción pendiente de verificación.
+
+## Sesión 53 — 2026-11-29 · Dependencias web de seguridad
+
+- Rama: `fix/security-dependencies`. Autorización: «entonces ejecuta el plan».
+- Drizzle incluye el parche del aviso GHSA-gpj5-g38j-94v9. Se actualizó minimatch en la rama transitiva de readdir-glob.
+- Verificación: compilación de Nuxt y auditoría npm sin alertas.
+
+## Sesión 52 — 2026-11-29 · Verificación de acceso con Google
+
+- Rama: `fix/google-oauth-identity`. Autorización: «entonces ejecuta el plan».
+- Vinculación explícita de Google y canje móvil temporal de un uso. La migración agrega una tabla de códigos que debe crearse antes de desplegar. La prueba local verificó vinculación, código vencido, repetido y cuenta suspendida.
+
+## Sesión 51 — 2026-11-29 · Secretos de ejecución
+
+- Rama: `fix/security-secrets-bootstrap`. Autorización: «entonces ejecuta el plan».
+- Retiro de valores literales de PostgreSQL y sesión, validación del secreto y lectura de credenciales Google en ejecución compatible con las variables existentes.
+- Verificación: compilación de Nuxt sin cargar el archivo local de secretos, pruebas HTTP en localhost y validación de variables obligatorias en los scripts.
+- Producción: rotación y comprobación en Dokploy pendientes.
+
 ## Sesión 50 — 2026-11-26 · Limpieza y Ajuste Visual en `/en-vivo` (Sin Parrilla, Sin Investigaciones, Sin Footer)
 
 **Rama activa**: `style/limpiar-seccion-en-vivo` · **Tag**: `v1.0.19`  

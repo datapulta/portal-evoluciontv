@@ -1,9 +1,12 @@
+import { getGoogleConfig } from '../../utils/googleConfig'
 import { randomBytes } from 'node:crypto'
+import { requirePortalAuth } from '../../utils/auth'
+import { googleRedirectUri, MOBILE_CALLBACK, MOBILE_PROOF_PATTERN, safeGoogleRedirect, useGoogleOAuthState } from '../../utils/googleOAuth'
+import { enforceRateLimit } from '../../utils/requestLimits'
 
-export const OAUTH_STATE_COOKIE = 'etv_oauth_state'
-
-export default defineEventHandler((event) => {
-  const config = useRuntimeConfig()
+export default defineEventHandler(async (event) => {
+  enforceRateLimit(event, 'oauth-google', 30)
+  const config = getGoogleConfig(event)
 
   if (!config.googleClientId || !config.googleClientSecret) {
     throw createError({
@@ -13,30 +16,23 @@ export default defineEventHandler((event) => {
   }
 
   const query = getQuery(event)
-  const rawRedirect = typeof query.redirect === 'string' ? query.redirect : '/'
-  const isMobileDeepLink = rawRedirect === 'evoluciontv://auth/callback'
-  const safeRedirect =
-    isMobileDeepLink || (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//'))
-      ? rawRedirect
-      : '/'
+  const link = query.link === '1'
+  const redirect = link ? '/perfil' : safeGoogleRedirect(query.redirect)
+  const mobile = redirect === MOBILE_CALLBACK
+  const challenge = typeof query.challenge === 'string' ? query.challenge : undefined
+  if (mobile && (challenge ? !MOBILE_PROOF_PATTERN.test(challenge) : process.env.ALLOW_LEGACY_MOBILE_OAUTH !== 'true')) {
+    return sendRedirect(event, '/login?error=app_update_required', 302)
+  }
+  const linkUserId = link ? (await requirePortalAuth(event)).id : undefined
 
   const state = randomBytes(24).toString('hex')
-  const statePayload = JSON.stringify({ state, redirect: safeRedirect })
-
-  setCookie(event, OAUTH_STATE_COOKIE, Buffer.from(statePayload).toString('base64url'), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 600,
-    path: '/',
-  })
-
-  const origin = getRequestURL(event).origin
-  const redirectUri = `${origin}/api/auth/google/callback`
+  const stateSession = await useGoogleOAuthState(event)
+  await stateSession.update({ state, redirect, challenge: mobile ? challenge : undefined, linkUserId })
+  setResponseHeader(event, 'Cache-Control', 'no-store')
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth')
   authUrl.searchParams.set('client_id', config.googleClientId)
-  authUrl.searchParams.set('redirect_uri', redirectUri)
+  authUrl.searchParams.set('redirect_uri', googleRedirectUri(event))
   authUrl.searchParams.set('response_type', 'code')
   authUrl.searchParams.set('scope', 'openid email profile')
   authUrl.searchParams.set('state', state)

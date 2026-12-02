@@ -35,10 +35,10 @@ cp .env.example .env
 Contenido del archivo `.env`:
 ```env
 # URL de la instancia de Ghost CMS en Dokploy
-NUXT_PUBLIC_GHOST_API_URL=https://cms-etv.webia.studio
+NUXT_PUBLIC_NEWS_API_URL=https://cms-etv.webia.studio
 
 # Clave de API de Contenido de Ghost (generada en Ghost Admin -> Settings -> Integrations)
-NUXT_PUBLIC_GHOST_CONTENT_KEY=
+NUXT_PUBLIC_NEWS_API_KEY=
 ```
 > *Nota: Mientras no se ingrese una clave de API, el portal operará automáticamente con los contenidos editoriales de respaldo de Evolución TV.*
 
@@ -52,6 +52,15 @@ El servidor iniciará en: **[http://localhost:3005](http://localhost:3005)** *(p
 ---
 
 ## 📦 Compilación y Despliegue en Producción
+
+### Configuración de autenticación
+
+- Inyecta `DATABASE_URL` o `NUXT_DATABASE_URL` y un `NUXT_SESSION_SECRET` aleatorio de al menos 32 caracteres al ejecutar el contenedor. Configura `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` si usas Google.
+- Ejecuta `npm run db:migrate` con la URL del entorno de destino desde un checkout con dependencias instaladas, antes de desplegar el canje móvil. El contenedor final contiene los archivos compilados.
+- En preproducción, configura `GOOGLE_REDIRECT_URI` con la URL completa del callback registrada en Google. La URL predeterminada en producción es `https://etv.webia.studio/api/auth/google/callback`.
+- Configura el nuevo portal antes de publicar el APK. Si necesitas un periodo de transición para APK anteriores, activa temporalmente `ALLOW_LEGACY_MOBILE_OAUTH=true` y retíralo tras verificar la adopción. Ese flujo anterior no valida el perfil en Android.
+- Antes de retirar la vinculación automática, revisa si hay cuentas locales sin Google vinculado. Esas personas deben acceder con su cuenta actual y vincular Google desde su perfil. Si el acceso por correo está desactivado, coordina con el personal una vía verificada para recuperar acceso.
+- Activa `ETV_TRUST_PROXY=true` solo si el proxy sobrescribe `X-Forwarded-For` con la IP del cliente y el contenedor no admite acceso directo. El límite en la aplicación es por proceso. Configura límites compartidos en el proxy si hay varias réplicas.
 
 ### Compilación local
 ```bash

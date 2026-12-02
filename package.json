@@ -12,17 +12,24 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "drizzle-orm": "^0.39.3",
+    "drizzle-orm": "^0.45.4",
     "lucide-vue-next": "^1.0.0",
     "nuxt": "^4.6.4",
     "postgres": "^3.4.5",
+    "sanitize-html": "^2.18.2",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
+    "@types/sanitize-html": "^2.16.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "11.0.1"
+    }
   }
 }
