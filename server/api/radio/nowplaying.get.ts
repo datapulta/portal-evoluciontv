@@ -1,4 +1,5 @@
 import { enforceRateLimit } from '../../utils/requestLimits'
+import { getRadioIntroSettings } from '../../utils/portalSettings'
 
 export interface RadioNowPlaying {
   stationName: string
@@ -9,6 +10,8 @@ export interface RadioNowPlaying {
   art: string | null
   listeners: number
   isLive: boolean
+  introEnabled: boolean
+  introUrl: string | null
 }
 
 const AZURACAST_NOWPLAYING_URL = 'https://r3.webia.studio/api/nowplaying/evolucion_radio'
@@ -22,7 +25,9 @@ const DEFAULT_RESPONSE: RadioNowPlaying = {
   album: '',
   art: null,
   listeners: 0,
-  isLive: false
+  isLive: false,
+  introEnabled: true,
+  introUrl: 'https://cms-etv.webia.studio/content/media/2026/12/evolucion-radio-intro.mp3',
 }
 
 let cachedData: RadioNowPlaying | null = null
@@ -37,6 +42,8 @@ export default defineEventHandler(async (event) => {
     return cachedData
   }
 
+  const intro = await getRadioIntroSettings()
+
   try {
     const res = await $fetch<any>(AZURACAST_NOWPLAYING_URL, { timeout: 5000 })
     const song = res?.now_playing?.song || {}
@@ -48,13 +55,15 @@ export default defineEventHandler(async (event) => {
       album: String(song.album || '').trim(),
       art: typeof song.art === 'string' && song.art.startsWith('http') ? song.art : null,
       listeners: Number(res?.listeners?.current ?? res?.listeners?.total ?? 0) || 0,
-      isLive: Boolean(res?.live?.is_live)
+      isLive: Boolean(res?.live?.is_live),
+      introEnabled: intro.enabled,
+      introUrl: intro.url,
     }
 
     cachedData = payload
     cachedAt = now
     return payload
   } catch {
-    return cachedData || DEFAULT_RESPONSE
+    return cachedData ? { ...cachedData, introEnabled: intro.enabled, introUrl: intro.url } : { ...DEFAULT_RESPONSE, introEnabled: intro.enabled, introUrl: intro.url }
   }
 })

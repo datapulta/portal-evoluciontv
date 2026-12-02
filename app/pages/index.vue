@@ -311,7 +311,7 @@ const submitNewsletter = async () => {
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-6 bg-gradient-to-b from-etv-orange-500 to-etv-blue-500 rounded-sm"></span>
           <h2 class="text-xl md:text-2xl font-black text-neutral-900 dark:text-white uppercase tracking-tight">
-            Más Noticias y Coberturas
+            Más información
           </h2>
         </div>
         <div class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-medium">

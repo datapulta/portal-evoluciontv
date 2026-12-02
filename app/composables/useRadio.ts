@@ -16,12 +16,15 @@ const currentArt = ref<string | null>(null)
 const listenersCount = ref(0)
 const isLiveBroadcast = ref(false)
 const streamUrl = ref(DEFAULT_RADIO_STREAM_URL)
+const introEnabled = ref(true)
+const introUrl = ref<string | null>('https://cms-etv.webia.studio/content/media/2026/12/evolucion-radio-intro.mp3')
 
 const GLOBAL_AUDIO_KEY = '__EVOLUCION_RADIO_AUDIO__'
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 let nowPlayingInterval: ReturnType<typeof setInterval> | null = null
 let lastNowPlayingFetch = 0
 let userPaused = true
+let playingIntro = false
 
 const getGlobalAudio = (): HTMLAudioElement | null => {
   if (typeof window === 'undefined') return null
@@ -68,6 +71,8 @@ export const useRadio = () => {
       currentArt.value = data.art || null
       listenersCount.value = data.listeners || 0
       isLiveBroadcast.value = Boolean(data.isLive)
+      introEnabled.value = data.introEnabled ?? true
+      introUrl.value = data.introUrl ?? null
 
       if (isPlaying.value) {
         setupMediaSession()
@@ -77,16 +82,30 @@ export const useRadio = () => {
     }
   }
 
+  const startLiveStream = async (audio: HTMLAudioElement) => {
+    playingIntro = false
+    const separator = streamUrl.value.includes('?') ? '&' : '?'
+    audio.src = `${streamUrl.value}${separator}t=${Date.now()}`
+    await audio.play()
+  }
+
   const scheduleReconnect = () => {
     if (userPaused || !streamUrl.value || reconnectTimer) return
+    if (playingIntro) {
+      playingIntro = false
+      const audio = getAudio()
+      if (audio && !userPaused) {
+        startLiveStream(audio).catch(() => { isLoading.value = false })
+      }
+      return
+    }
     reconnectTimer = setTimeout(async () => {
       reconnectTimer = null
       const audio = getAudio()
       if (!audio || userPaused) return
       try {
         isLoading.value = true
-        audio.src = streamUrl.value
-        await audio.play()
+        await startLiveStream(audio)
         isPlaying.value = true
       } catch {
         isLoading.value = false
@@ -116,6 +135,18 @@ export const useRadio = () => {
           isPlaying.value = false
         }
       })
+      audio.addEventListener('ended', () => {
+        if (playingIntro && !userPaused) {
+          const current = getAudio()
+          if (current) {
+            isLoading.value = true
+            startLiveStream(current).catch(() => {
+              isLoading.value = false
+              isPlaying.value = false
+            })
+          }
+        }
+      })
       audio.addEventListener('stalled', scheduleReconnect)
       audio.addEventListener('error', scheduleReconnect)
 
@@ -130,6 +161,7 @@ export const useRadio = () => {
 
     if (isPlaying.value) {
       userPaused = true
+      playingIntro = false
       if (reconnectTimer) {
         clearTimeout(reconnectTimer)
         reconnectTimer = null
@@ -146,9 +178,14 @@ export const useRadio = () => {
     if (streamUrl.value) {
       try {
         isLoading.value = true
-        const separator = streamUrl.value.includes('?') ? '&' : '?'
-        audio.src = `${streamUrl.value}${separator}t=${Date.now()}`
-        await audio.play()
+        await fetchNowPlaying(true)
+        if (introEnabled.value && introUrl.value) {
+          playingIntro = true
+          audio.src = introUrl.value
+          await audio.play()
+        } else {
+          await startLiveStream(audio)
+        }
         isPlaying.value = true
         setupMediaSession()
         if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {

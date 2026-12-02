@@ -4,6 +4,14 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 60 — 2026-12-02 · Reproducción Automática de Intro desde `portal_settings`
+
+- Rama: `feat/radio-intro-player` · Tag: `v1.1.0`.
+- Extendido `server/utils/portalSettings.ts` y `server/api/radio/nowplaying.get.ts` con `introEnabled` e `introUrl`.
+- Actualizado `app/composables/useRadio.ts` para reproducir la intro configurada en el Panel al presionar Play y enlazar automáticamente al stream en vivo al terminar.
+
+---
+
 ## Sesión 59 — 2026-12-02 · Conexión fresca en Radio para disparar Intro
 
 - Rama: `feat/editorial-audio-player` · Tag: `v1.0.23`.
