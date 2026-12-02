@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
-import { useRadio } from '~/composables/useRadio'
+import { computed } from 'vue'
+import { useEditorialAudio } from '~/composables/useEditorialAudio'
 
 const props = defineProps<{
   src: string
@@ -9,17 +9,18 @@ const props = defineProps<{
   cover?: string
 }>()
 
-const { isPlaying: radioPlaying, togglePlay: toggleRadioPlay } = useRadio()
-
-const isPlaying = ref(false)
-const isLoading = ref(false)
-const isMuted = ref(false)
-const currentTime = ref(0)
-const duration = ref(0)
-const errorMessage = ref('')
-
-let audioEl: HTMLAudioElement | null = null
-let cachedStreamUrl: string | null = null
+const {
+  activeTrack,
+  isPlaying: globalPlaying,
+  isLoading: globalLoading,
+  isMuted,
+  currentTime: globalCurrentTime,
+  duration: globalDuration,
+  errorMessage: globalError,
+  toggleTrack,
+  seek,
+  toggleMute,
+} = useEditorialAudio()
 
 const displayTitle = computed(() => {
   if (props.title?.trim()) return props.title.trim()
@@ -34,6 +35,13 @@ const displayTitle = computed(() => {
 
 const displayArtist = computed(() => props.artist?.trim() || 'Evolución TV · Exclusiva')
 
+const isCurrent = computed(() => activeTrack.value?.src === props.src)
+const isPlaying = computed(() => isCurrent.value && globalPlaying.value)
+const isLoading = computed(() => isCurrent.value && globalLoading.value)
+const currentTime = computed(() => (isCurrent.value ? globalCurrentTime.value : 0))
+const duration = computed(() => (isCurrent.value ? globalDuration.value : 0))
+const errorMessage = computed(() => (isCurrent.value ? globalError.value : ''))
+
 const progressPercent = computed(() => {
   if (!duration.value || duration.value <= 0) return 0
   return Math.min(100, Math.max(0, (currentTime.value / duration.value) * 100))
@@ -46,98 +54,20 @@ const formatTime = (sec: number) => {
   return `${m}:${s < 10 ? '0' : ''}${s}`
 }
 
-const ensureAudio = async () => {
-  if (audioEl) return audioEl
-  isLoading.value = true
-  errorMessage.value = ''
-  try {
-    if (!cachedStreamUrl) {
-      const res = await $fetch<{ streamUrl: string }>('/api/media/audio-token', {
-        method: 'POST',
-        body: { src: props.src },
-      })
-      cachedStreamUrl = res.streamUrl
-    }
-    const audio = new Audio(cachedStreamUrl)
-    audio.preload = 'metadata'
-    audio.muted = isMuted.value
-    audio.setAttribute('controlsList', 'nodownload')
-
-    audio.addEventListener('loadedmetadata', () => {
-      duration.value = audio.duration || 0
-    })
-    audio.addEventListener('timeupdate', () => {
-      currentTime.value = audio.currentTime || 0
-    })
-    audio.addEventListener('ended', () => {
-      isPlaying.value = false
-      currentTime.value = 0
-    })
-    audio.addEventListener('pause', () => {
-      isPlaying.value = false
-    })
-    audio.addEventListener('play', () => {
-      isPlaying.value = true
-    })
-    audio.addEventListener('error', () => {
-      errorMessage.value = 'No se pudo cargar la pista.'
-      isPlaying.value = false
-      isLoading.value = false
-    })
-
-    audioEl = audio
-    return audio
-  } catch {
-    errorMessage.value = 'Audio no disponible temporalmente.'
-    return null
-  } finally {
-    isLoading.value = false
-  }
-}
-
-const togglePlay = async () => {
-  if (isLoading.value) return
-  const audio = await ensureAudio()
-  if (!audio) return
-
-  if (isPlaying.value) {
-    audio.pause()
-  } else {
-    if (radioPlaying.value) {
-      toggleRadioPlay()
-    }
-    try {
-      await audio.play()
-    } catch {
-      errorMessage.value = 'No se pudo iniciar la reproducción.'
-    }
-  }
+const onTogglePlay = () => {
+  toggleTrack({
+    src: props.src,
+    title: displayTitle.value,
+    artist: displayArtist.value,
+    cover: props.cover,
+  })
 }
 
 const onSeek = (event: Event) => {
-  if (!audioEl || !duration.value) return
+  if (!isCurrent.value) return
   const input = event.target as HTMLInputElement
-  const nextPct = Number(input.value)
-  if (!Number.isFinite(nextPct)) return
-  const targetTime = (nextPct / 100) * duration.value
-  audioEl.currentTime = targetTime
-  currentTime.value = targetTime
+  seek(Number(input.value))
 }
-
-const toggleMute = () => {
-  isMuted.value = !isMuted.value
-  if (audioEl) {
-    audioEl.muted = isMuted.value
-  }
-}
-
-onUnmounted(() => {
-  if (audioEl) {
-    audioEl.pause()
-    audioEl.src = ''
-    audioEl = null
-  }
-})
 </script>
 
 <template>
@@ -193,7 +123,7 @@ onUnmounted(() => {
               type="button"
               class="w-11 h-11 rounded-full bg-etv-orange-500 hover:bg-etv-orange-400 text-neutral-950 flex items-center justify-center shadow-lg transition-transform active:scale-95"
               :aria-label="isPlaying ? 'Pausar' : 'Reproducir'"
-              @click="togglePlay"
+              @click="onTogglePlay"
             >
               <svg v-if="isLoading" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
