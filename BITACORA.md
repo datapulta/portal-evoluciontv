@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 64 — 2026-12-04 · Accesos de radio y señal en la portada
+
+- **Rama**: `fix/portada-accesos-en-vivo` · **Tag**: `v1.2.3`.
+- **Autorización**: El operador confirmó con «adelante» la implementación y, en un mensaje posterior, la integración a `main` y la publicación del tag.
+- **Cambio**: En `app/pages/index.vue`, el bloque «En vivo en Evolución TV» muestra dos acciones, «Escuchar Evolución Radio» y «Ver señal en directo». Conserva la pista actual y los accesos a radio y categorías.
+- **Verificación**: `npm run build` terminó correctamente. Se comprobó la reproducción y pausa de radio, y las rutas de portada, señal, radio y categorías devolvieron HTTP 200 en desarrollo. La caja se probó a 360 y 1440 px en tema claro y oscuro, con una pista larga y sin desbordamiento.
+
+---
+
 ## Sesión 63 — 2026-12-02 · Optimización de Espacios en Reproductor `/radio` y Deploy
 
 - Rama: `fix/radio-espacios-responsive` · Tag: `v1.2.2`.
@@ -1172,13 +1181,3 @@ La página `/radio` presentaba exceso de espacio visual en viewport desktop (≥
   - `HTTP 200 OK` en local: `http://localhost:3005/noticias/evolucion-tv-regresa-a-sus-origenes-con-portal-oficial`.
   - `HTTP 200 OK` en producción: `https://etv.webia.studio/noticias/evolucion-tv-regresa-a-sus-origenes-con-portal-oficial`.
   - Renderizado verificado en el ticker rotativo de última hora y metadatos NewsArticle Schema.org.
-
----
-
-### Sesión 35 — 4 de Diciembre de 2026
-
-- **Objetivo**: Actualizar el bloque «En vivo en Evolución TV» de la portada del medio digital.
-- **Rama**: `fix/portada-accesos-en-vivo`. Tag previsto `v1.2.3`, pendiente de aprobación para integrar.
-- **Autorización**: El operador confirmó con «adelante» la implementación del plan ajustado.
-- **Cambio**: En `app/pages/index.vue`, se reemplazó «Cabina TV» por «Ver señal en directo» y se dio un botón visible a «Escuchar Evolución Radio». La pista actual y los accesos a radio y categorías siguen disponibles.
-- **Verificación**: `npm run build` terminó correctamente. En desarrollo se comprobó la reproducción y pausa de radio, y las rutas de portada, señal, radio y categorías devolvieron HTTP 200. La caja se probó a 360 y 1440 px en tema claro y oscuro, con una pista larga y sin desbordamiento.
