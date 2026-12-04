@@ -1173,4 +1173,12 @@ La página `/radio` presentaba exceso de espacio visual en viewport desktop (≥
   - `HTTP 200 OK` en producción: `https://etv.webia.studio/noticias/evolucion-tv-regresa-a-sus-origenes-con-portal-oficial`.
   - Renderizado verificado en el ticker rotativo de última hora y metadatos NewsArticle Schema.org.
 
+---
 
+### Sesión 35 — 4 de Diciembre de 2026
+
+- **Objetivo**: Actualizar el bloque «En vivo en Evolución TV» de la portada del medio digital.
+- **Rama**: `fix/portada-accesos-en-vivo`. Tag previsto `v1.2.3`, pendiente de aprobación para integrar.
+- **Autorización**: El operador confirmó con «adelante» la implementación del plan ajustado.
+- **Cambio**: En `app/pages/index.vue`, se reemplazó «Cabina TV» por «Ver señal en directo» y se dio un botón visible a «Escuchar Evolución Radio». La pista actual y los accesos a radio y categorías siguen disponibles.
+- **Verificación**: `npm run build` terminó correctamente. En desarrollo se comprobó la reproducción y pausa de radio, y las rutas de portada, señal, radio y categorías devolvieron HTTP 200. La caja se probó a 360 y 1440 px en tema claro y oscuro, con una pista larga y sin desbordamiento.
