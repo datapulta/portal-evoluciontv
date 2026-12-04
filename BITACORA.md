@@ -13,6 +13,14 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 64 — 2026-12-04 · Soporte de Galerías Ghost CMS y Lightbox Editorial
+
+- Rama: `feat/ghost-gallery-lightbox` · Tag: `v1.2.3`.
+- Añadidos estilos responsivos para galerías nativas de Ghost (`.kg-gallery-card`, `.kg-gallery-container`, `.kg-gallery-row`, `.kg-gallery-image`, `figcaption`) en `app/pages/noticias/[slug].vue`.
+- Implementado visor Lightbox interactivo (modal con navegación anterior/siguiente, contador y soporte de teclado `Esc` / flechas) al hacer clic sobre cualquier imagen del cuerpo editorial.
+
+---
+
 ## Sesión 63 — 2026-12-02 · Optimización de Espacios en Reproductor `/radio` y Deploy
 
 - Rama: `fix/radio-espacios-responsive` · Tag: `v1.2.2`.

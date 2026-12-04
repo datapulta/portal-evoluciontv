@@ -325,6 +325,63 @@ const formatDate = (dateStr?: string) => {
     day: 'numeric'
   })
 }
+
+// Lightbox para galerías e imágenes del cuerpo editorial
+const proseContainerRef = ref<HTMLElement | null>(null)
+const lightboxImages = ref<{ src: string; alt: string }[]>([])
+const lightboxIndex = ref<number | null>(null)
+
+const activeLightboxImage = computed(() => {
+  if (lightboxIndex.value === null) return null
+  return lightboxImages.value[lightboxIndex.value] || null
+})
+
+function onProseClick(event: MouseEvent) {
+  const target = event.target as HTMLElement | null
+  if (!target || target.tagName !== 'IMG') return
+  const clickedImg = target as HTMLImageElement
+  const root = proseContainerRef.value
+  if (!root) return
+
+  const imgs = Array.from(root.querySelectorAll('img')).filter((img) => Boolean(img.currentSrc || img.src))
+  if (!imgs.length) return
+
+  lightboxImages.value = imgs.map((img) => ({
+    src: img.currentSrc || img.src,
+    alt: img.alt || article.value?.title || 'Imagen de galería'
+  }))
+  const idx = imgs.indexOf(clickedImg)
+  lightboxIndex.value = idx >= 0 ? idx : 0
+}
+
+function closeLightbox() {
+  lightboxIndex.value = null
+}
+
+function prevLightboxImage() {
+  if (lightboxIndex.value === null || lightboxImages.value.length <= 1) return
+  lightboxIndex.value = (lightboxIndex.value - 1 + lightboxImages.value.length) % lightboxImages.value.length
+}
+
+function nextLightboxImage() {
+  if (lightboxIndex.value === null || lightboxImages.value.length <= 1) return
+  lightboxIndex.value = (lightboxIndex.value + 1) % lightboxImages.value.length
+}
+
+function onLightboxKeydown(e: KeyboardEvent) {
+  if (lightboxIndex.value === null) return
+  if (e.key === 'Escape') closeLightbox()
+  else if (e.key === 'ArrowLeft') prevLightboxImage()
+  else if (e.key === 'ArrowRight') nextLightboxImage()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onLightboxKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onLightboxKeydown)
+})
 </script>
 
 <template>
@@ -477,6 +534,8 @@ const formatDate = (dateStr?: string) => {
       <!-- Cuerpo del Artículo con Tipografía Editorial Serif (Newsreader) -->
       <div
         v-if="articleSegments.length"
+        ref="proseContainerRef"
+        @click="onProseClick"
         class="prose-news font-serif text-neutral-800 dark:text-neutral-200 leading-relaxed space-y-6 text-lg md:text-[1.2rem]"
       >
         <template v-for="(segment, idx) in articleSegments" :key="idx">
@@ -714,6 +773,78 @@ const formatDate = (dateStr?: string) => {
         </svg>
       </button>
     </Transition>
+
+    <!-- Lightbox de Galería -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-150 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="activeLightboxImage"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Visor de galería"
+          @click.self="closeLightbox"
+          class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+        >
+          <button
+            type="button"
+            @click="closeLightbox"
+            aria-label="Cerrar visor"
+            class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <button
+            v-if="lightboxImages.length > 1"
+            type="button"
+            @click.stop="prevLightboxImage"
+            aria-label="Imagen anterior"
+            class="absolute left-3 sm:left-5 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div class="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3">
+            <img
+              :src="activeLightboxImage.src"
+              :alt="activeLightboxImage.alt"
+              class="max-h-[78vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
+            />
+            <div class="flex items-center gap-3 text-xs text-neutral-300 font-sans">
+              <span v-if="lightboxImages.length > 1" class="font-bold text-white">
+                {{ (lightboxIndex ?? 0) + 1 }} / {{ lightboxImages.length }}
+              </span>
+              <span v-if="activeLightboxImage.alt" class="truncate max-w-md">
+                {{ activeLightboxImage.alt }}
+              </span>
+            </div>
+          </div>
+
+          <button
+            v-if="lightboxImages.length > 1"
+            type="button"
+            @click.stop="nextLightboxImage"
+            aria-label="Siguiente imagen"
+            class="absolute right-3 sm:right-5 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -810,5 +941,55 @@ const formatDate = (dateStr?: string) => {
   border-radius: 1rem;
   margin: 2rem 0;
   width: 100%;
+  cursor: zoom-in;
+}
+
+/* Galerías nativas de Ghost CMS (.kg-gallery-card) */
+.prose-news .kg-gallery-card {
+  margin: 2rem 0;
+}
+
+.prose-news .kg-gallery-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.prose-news .kg-gallery-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.prose-news .kg-gallery-image {
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background-color: rgba(120, 120, 120, 0.08);
+  aspect-ratio: 4 / 3;
+}
+
+.prose-news .kg-gallery-image img {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.875rem;
+  transition: transform 0.25s ease;
+}
+
+.prose-news .kg-gallery-image:hover img {
+  transform: scale(1.03);
+}
+
+.prose-news figcaption {
+  margin-top: 0.65rem;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: #737373;
+}
+
+:root.dark .prose-news figcaption {
+  color: #a3a3a3;
 }
 </style>
