@@ -231,54 +231,55 @@ const submitNewsletter = async () => {
             </div>
           </article>
 
-          <!-- Bloque compacto de Señal en Directo para equilibrar la columna lateral -->
-          <aside class="bg-gradient-to-br from-etv-blue-50 via-white to-etv-orange-50 dark:from-etv-blue-950/30 dark:via-neutral-900/90 dark:to-etv-orange-950/20 border border-etv-blue-200 dark:border-etv-blue-900/50 rounded-2xl p-4 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-etv-blue-600 dark:text-etv-blue-400">
-                <span class="w-2 h-2 rounded-full bg-etv-blue-500 animate-pulse"></span>
-                Señal Digital 24/7
-              </span>
-              <NuxtLink
-                to="/en-vivo"
-                class="text-[11px] font-bold text-etv-orange-600 dark:text-etv-orange-400 hover:underline"
-              >
-                Cabina TV →
-              </NuxtLink>
-            </div>
+          <aside aria-labelledby="live-media-heading" class="bg-gradient-to-br from-etv-blue-50 via-white to-etv-orange-50 dark:from-etv-blue-950/30 dark:via-neutral-900/90 dark:to-etv-orange-950/20 border border-etv-blue-200 dark:border-etv-blue-900/50 rounded-2xl p-4 shadow-sm space-y-3.5">
+            <h2 id="live-media-heading" class="flex items-center gap-2 text-sm font-black text-neutral-900 dark:text-white">
+              <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-etv-blue-500"></span>
+              En vivo en Evolución TV
+            </h2>
 
-            <div class="flex items-center gap-3">
+            <div class="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
               <button
                 type="button"
                 @click="togglePlay"
-                :aria-label="isPlaying ? 'Pausar Evolución Radio' : 'Escuchar Evolución Radio'"
-                class="w-11 h-11 rounded-full bg-gradient-to-br from-etv-blue-500 to-etv-orange-500 hover:brightness-110 text-white flex items-center justify-center shrink-0 shadow-md transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                :aria-busy="isLoading"
+                class="flex min-h-11 items-center gap-2 rounded-xl border border-etv-blue-200 bg-white/80 px-3 py-2 text-left text-sm font-bold text-etv-blue-800 hover:bg-etv-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-blue-500 dark:border-etv-blue-800 dark:bg-etv-blue-950/50 dark:text-etv-blue-200 dark:hover:bg-etv-blue-900/60 cursor-pointer"
               >
-                <svg v-if="isLoading" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <svg v-if="isLoading" aria-hidden="true" class="size-4 shrink-0 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                 </svg>
-                <svg v-else-if="isPlaying" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <svg v-else-if="isPlaying" aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                 </svg>
-                <svg v-else class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <svg v-else aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z" />
                 </svg>
+                <span>{{ isPlaying ? 'Pausar Evolución Radio' : 'Escuchar Evolución Radio' }}</span>
               </button>
 
-              <div class="min-w-0 flex-1">
-                <NuxtLink to="/radio" class="text-sm font-black text-neutral-900 dark:text-white hover:text-etv-orange-600 dark:hover:text-etv-orange-400 transition-colors">
-                  Evolución Radio en Vivo
-                </NuxtLink>
-                <ClientOnly>
-                  <p class="text-xs text-neutral-600 dark:text-neutral-300 truncate" :title="currentTrack">
-                    {{ isPlaying ? `Sonando: ${currentTrack}` : currentTrack }}
-                  </p>
-                  <template #fallback>
-                    <p class="text-xs text-neutral-600 dark:text-neutral-300 truncate">Señal Digital 24/7</p>
-                  </template>
-                </ClientOnly>
-              </div>
+              <NuxtLink
+                to="/en-vivo"
+                class="flex min-h-11 items-center gap-2 rounded-xl border border-etv-orange-200 bg-white/80 px-3 py-2 text-sm font-bold text-etv-orange-800 hover:bg-etv-orange-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-orange-500 dark:border-etv-orange-800 dark:bg-etv-orange-950/40 dark:text-etv-orange-200 dark:hover:bg-etv-orange-900/60"
+              >
+                <svg aria-hidden="true" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="13" rx="2" />
+                  <path d="M8 21h8m-4-4v4m-2-13 5 2.5-5 2.5z" />
+                </svg>
+                Ver señal en directo
+              </NuxtLink>
             </div>
+
+            <p class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-neutral-600 dark:text-neutral-300">
+              <NuxtLink to="/radio" class="shrink-0 font-bold underline underline-offset-2 hover:text-etv-blue-800 dark:hover:text-etv-blue-200">
+                Evolución Radio
+              </NuxtLink>
+              <ClientOnly>
+                <span class="min-w-0 truncate" :title="currentTrack">{{ isPlaying ? `Sonando: ${currentTrack}` : currentTrack }}</span>
+                <template #fallback>
+                  <span>Señal digital 24/7</span>
+                </template>
+              </ClientOnly>
+            </p>
 
             <div class="pt-2.5 border-t border-neutral-200/80 dark:border-neutral-800 flex flex-wrap items-center gap-1.5">
               <NuxtLink
