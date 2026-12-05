@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 65 — 2026-12-05 · Acceso unificado a las transmisiones en vivo
+
+- **Rama**: `fix/unificar-nav-en-vivo`. Integración a `main` y tag pendientes de aprobación.
+- **Autorización**: El operador aprobó el plan de implementación en T3.
+- **Cambio**: En `app/components/HeaderNav.vue`, el menú principal de escritorio y móvil ofrece «Señal en vivo» como acceso a `/en-vivo`. El botón de esa página lleva a `/radio`. La portada y el pie de página conservan sus enlaces de radio.
+- **Verificación**: `npm run build` completado. Se comprobó el recorrido desde el menú hasta `/radio` en el navegador a 1280 y 390 px. La portada, las categorías visibles, contacto, señal y radio devolvieron HTTP 200 en desarrollo.
+
+---
+
 ## Sesión 64 — 2026-12-04 · Accesos de radio y señal en la portada
 
 - **Rama**: `fix/portada-accesos-en-vivo` · **Tag**: `v1.2.3`.
