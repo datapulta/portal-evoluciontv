@@ -78,13 +78,13 @@ useHead({
 </script>
 
 <template>
-  <div class="min-h-screen py-8 md:py-12 transition-colors duration-200">
+  <div class="min-h-screen pt-2 pb-8 md:pb-12 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4">
       <!-- Barra superior / Retorno a Portada -->
       <div class="mb-2 flex items-center justify-between gap-2">
         <NuxtLink
           to="/"
-          class="inline-flex min-h-8 items-center gap-1 rounded-sm text-xs font-bold text-neutral-600 transition-colors hover:text-etv-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-blue-500 dark:text-neutral-400 dark:hover:text-etv-blue-400"
+          class="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold text-neutral-800 transition-colors hover:border-etv-blue-400 hover:bg-etv-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-blue-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-etv-blue-500 dark:hover:bg-etv-blue-950"
         >
           <svg aria-hidden="true" class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
