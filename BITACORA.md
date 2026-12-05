@@ -6,8 +6,8 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ## Sesión 65 — 2026-12-05 · Acceso unificado a las transmisiones en vivo
 
-- **Rama**: `fix/unificar-nav-en-vivo`. Integración a `main` y tag pendientes de aprobación.
-- **Autorización**: El operador aprobó en T3 la unificación del menú y el ajuste posterior para abrir primero Evolución Radio.
+- **Rama**: `fix/unificar-nav-en-vivo` · **Tag**: `v1.2.5`.
+- **Autorización**: El operador aprobó en T3 la unificación del menú y el ajuste para abrir primero Evolución Radio. Después confirmó con «adelante» la integración a `main` y la publicación del tag.
 - **Cambio**: En `app/components/HeaderNav.vue`, la entrada «Señal en vivo» del menú de escritorio y móvil y el botón superior llevan a `/radio`. Desde `app/pages/radio.vue`, «Ver señal en directo» abre `/en-vivo`. La portada y el pie de página conservan sus enlaces directos.
 - **Verificación**: `npm run build` completado. Se probó en el navegador a 1280 y 390 px el recorrido del menú a radio y de radio a video. El botón superior también abrió la radio. Se confirmó que el audio queda en pausa al entrar y que los controles permiten reproducir y pausar.
 
