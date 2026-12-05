@@ -194,14 +194,14 @@ const {
           </div>
         </div>
 
-        <!-- Pie integrado: Redes sociales y salto rápido a TV -->
+        <!-- Redes sociales y acceso a la señal en directo -->
         <div class="px-4 sm:px-5 py-2.5 border-t border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-950/30 flex flex-wrap items-center justify-between gap-2.5">
           <SocialLinks />
           <NuxtLink
             to="/en-vivo"
             class="text-xs font-bold text-etv-blue-600 dark:text-etv-blue-400 hover:underline"
           >
-            Ir a Señal en Vivo (TV) →
+            Ver señal en directo
           </NuxtLink>
         </div>
       </section>
