@@ -148,8 +148,7 @@ const navigationItems = computed<NavItem[]>(() => {
   }
 
   items.push(
-    { name: 'Evolución Radio', to: '/radio' },
-    { name: 'Señal en Vivo', to: '/en-vivo', highlight: true },
+    { name: 'Señal en Vivo', to: '/radio', highlight: true },
     { name: 'Contacto', to: '/contacto' }
   )
 
@@ -289,7 +288,7 @@ const isActiveRoute = (to: string) => {
 
         <!-- Botón Transmisión en Vivo -->
         <NuxtLink
-          to="/en-vivo"
+          to="/radio"
           class="hidden md:flex items-center gap-2.5 bg-etv-blue-500/10 hover:bg-etv-blue-500/20 text-etv-blue-600 dark:text-etv-blue-400 hover:text-etv-blue-700 dark:hover:text-etv-blue-300 border border-etv-blue-500/35 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-sm"
         >
           <span class="relative flex h-2.5 w-2.5">
