@@ -81,20 +81,20 @@ useHead({
   <div class="min-h-screen py-8 md:py-12 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4">
       <!-- Barra superior / Retorno a Portada -->
-      <div class="mb-8 flex items-center justify-between gap-4">
+      <div class="mb-2 flex items-center justify-between gap-2">
         <NuxtLink
           to="/"
-          class="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-neutral-600 dark:text-neutral-400 hover:text-etv-blue-600 dark:hover:text-etv-blue-400 transition-colors"
+          class="inline-flex min-h-8 items-center gap-1 rounded-sm text-xs font-bold text-neutral-600 transition-colors hover:text-etv-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-blue-500 dark:text-neutral-400 dark:hover:text-etv-blue-400"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg aria-hidden="true" class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Volver a la Portada
+          Portada
         </NuxtLink>
 
         <NuxtLink
           to="/buscar"
-          class="text-xs text-neutral-500 dark:text-neutral-400 hover:text-etv-orange-600 dark:hover:text-etv-orange-400 font-medium transition-colors"
+          class="inline-flex min-h-8 items-center rounded-sm text-xs font-medium text-neutral-500 transition-colors hover:text-etv-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-etv-orange-500 dark:text-neutral-400 dark:hover:text-etv-orange-400"
         >
           Buscar en el archivo →
         </NuxtLink>

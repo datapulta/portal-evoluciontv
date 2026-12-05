@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 66 — 2026-12-05 · Navegación compacta en categorías
+
+- **Rama**: `fix/navegacion-compacta-categorias`. Integración a `main` y tag pendientes de aprobación.
+- **Autorización**: El operador aprobó el plan de implementación en T3.
+- **Cambio**: En `app/pages/categoria/[slug].vue`, el regreso se muestra como «← Portada». La fila conserva «Buscar en el archivo», con un margen inferior de 8 px y una altura pulsable de 32 px para cada enlace.
+- **Verificación**: `npm run build` completado. En Coberturas ETV, se midió la fila a 360 y 1280 px en modo claro y oscuro. Se verificó el foco visible con Tab y que los enlaces abren `/` y `/buscar`.
+
+---
+
 ## Sesión 65 — 2026-12-05 · Acceso unificado a las transmisiones en vivo
 
 - **Rama**: `fix/unificar-nav-en-vivo` · **Tag**: `v1.2.5`.
