@@ -4,6 +4,7 @@ import { getPortalSessionSecret } from './auth'
 
 const ALLOWED_AUDIO_HOSTS = new Set([
   'cms-etv.webia.studio',
+  'sso-cms.evoluciontv.mx',
   'etv.webia.studio',
   'r3.webia.studio',
 ])

@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 67 · Compatibilidad con el nuevo dominio de Ghost
+
+- **Rama** `fix/ghost-dominio-produccion` · **Tag** `v1.2.7`.
+- **Autorización**. El operador autorizó actualizar el portal y el panel de producción, configurar `sso-cms.evoluciontv.mx` como URL principal de Ghost y conservar el dominio anterior para Android.
+- **Cambio**. `server/utils/audioToken.ts` admite audio editorial servido por ambos dominios de Ghost. El portal usa `NUXT_PUBLIC_NEWS_API_URL` para seleccionar el dominio en producción.
+- **Verificación local**. `git diff --check` y `npm run build` completados.
+
+---
+
 ## Sesión 66 — 2026-12-05 · Navegación compacta en categorías
 
 - **Rama**: `fix/navegacion-compacta-categorias` · **Tag**: `v1.2.6`.
