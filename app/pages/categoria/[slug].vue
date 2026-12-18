@@ -7,6 +7,8 @@ import type { NavCategory } from '~~/server/api/categories.get'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
+const primaryCategoryOnly = computed(() => slug.value === 'mas-bandas')
+const articleFilter = computed(() => `${primaryCategoryOnly.value ? 'primary_tag' : 'tag'}:${slug.value}`)
 
 // Cargar catálogo de categorías para metadatos
 const { data: allCategories } = await useAsyncData<NavCategory[]>(
@@ -22,7 +24,7 @@ const currentCategory = computed<NavCategory | null>(() => {
 const { getArticles } = useNews()
 const { data: categoryData, pending } = await useAsyncData(
   `category-articles-${slug.value}`,
-  () => getArticles({ filter: `tag:${slug.value}`, limit: 9, page: 1 }),
+  () => getArticles({ filter: articleFilter.value, limit: 9, page: 1 }),
   { watch: [slug] }
 )
 
@@ -43,9 +45,11 @@ watch(categoryData, (val) => {
 
 const articles = computed<Article[]>(() => {
   const base = categoryData.value?.articles || []
-  if (extraArticles.value.length === 0) return base
   const seen = new Set(base.map(a => a.id))
-  return [...base, ...extraArticles.value.filter(a => !seen.has(a.id))]
+  const loaded = [...base, ...extraArticles.value.filter(a => !seen.has(a.id))]
+  return primaryCategoryOnly.value
+    ? loaded.filter(article => article.primary_tag?.slug === slug.value)
+    : loaded
 })
 
 const hasMore = computed(() => Boolean(pagination.value?.next))
@@ -54,8 +58,10 @@ const loadMore = async () => {
   if (loadingMore.value || !hasMore.value) return
   loadingMore.value = true
   try {
+    const filter = articleFilter.value
     const nextPage = currentPage.value + 1
-    const res = await getArticles({ filter: `tag:${slug.value}`, limit: 9, page: nextPage })
+    const res = await getArticles({ filter, limit: 9, page: nextPage })
+    if (filter !== articleFilter.value) return
     const existingIds = new Set(articles.value.map(a => a.id))
     extraArticles.value.push(...res.articles.filter(a => !existingIds.has(a.id)))
     currentPage.value = nextPage
