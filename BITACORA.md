@@ -4,6 +4,15 @@ Este documento constituye la memoria técnica y bitácora cronológica exhaustiv
 
 ---
 
+## Sesión 68 · Categoría principal en Más bandas
+
+- **Rama** `fix/mas-bandas-categoria-principal` · **Tag** `v1.2.8`.
+- **Autorización**. El operador pidió dejar solo los artículos de esa categoría y autorizó publicar el cambio en GitHub, integrarlo a `main` y desplegarlo.
+- **Cambio**. `app/pages/categoria/[slug].vue` usa `primary_tag:mas-bandas` en la primera carga y la paginación. Las tarjetas de esa sección también se filtran por categoría principal antes de mostrarse.
+- **Verificación**. `npm run build` completado. La sección local muestra una nota. Tex Tex y Oaxaca meets Kingston aparecen en sus respectivas categorías principales.
+
+---
+
 ## Sesión 67 · Compatibilidad con el nuevo dominio de Ghost
 
 - **Rama** `fix/ghost-dominio-produccion` · **Tag** `v1.2.7`.
